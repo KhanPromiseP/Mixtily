@@ -1,0 +1,12 @@
+2026-07-10 16:42:00.346 WAT [549391] LOG:  starting PostgreSQL 17.5 (Debian 17.5-1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-07-10 16:42:00.346 WAT [549391] LOG:  listening on IPv6 address "::1", port 5433
+2026-07-10 16:42:00.346 WAT [549391] LOG:  listening on IPv4 address "127.0.0.1", port 5433
+2026-07-10 16:42:00.348 WAT [549391] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5433"
+2026-07-10 16:42:00.354 WAT [549394] LOG:  database system was shut down at 2026-07-10 16:41:40 WAT
+2026-07-10 16:42:00.359 WAT [549391] LOG:  database system is ready to accept connections
+2026-07-10 16:47:00.453 WAT [549392] LOG:  checkpoint starting: time
+2026-07-10 16:48:37.172 WAT [549392] LOG:  checkpoint complete: wrote 968 buffers (5.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=96.679 s, sync=0.028 s, total=96.720 s; sync files=310, longest=0.005 s, average=0.001 s; distance=4526 kB, estimate=4526 kB; lsn=0/1958740, redo lsn=0/19586B0
+2026-07-10 16:52:00.273 WAT [549392] LOG:  checkpoint starting: time
+2026-07-10 16:52:13.349 WAT [549392] LOG:  checkpoint complete: wrote 131 buffers (0.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=13.047 s, sync=0.016 s, total=13.076 s; sync files=122, longest=0.005 s, average=0.001 s; distance=622 kB, estimate=4136 kB; lsn=0/19F41C0, redo lsn=0/19F4130
+2026-07-10 17:42:01.354 WAT [549392] LOG:  checkpoint starting: time
+2026-07-10 17:42:02.890 WAT [549392] LOG:  checkpoint complete: wrote 16 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.519 s, sync=0.005 s, total=1.537 s; sync files=11, longest=0.003 s, average=0.001 s; distance=4 kB, estimate=3722 kB; lsn=0/19F51B8, redo lsn=0/19F5160

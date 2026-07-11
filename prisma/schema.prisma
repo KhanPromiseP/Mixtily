@@ -1,0 +1,251 @@
+// Prisma schema for Mixtily
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum ExperienceLevel {
+  student
+  entry
+  mid
+  senior
+}
+
+enum OpportunityCategory {
+  job
+  internship
+  scholarship
+  grant
+}
+
+enum SavedStatus {
+  saved
+  applied
+  rejected
+  accepted
+}
+
+enum MessageRole {
+  user
+  assistant
+}
+
+enum MessageType {
+  general
+  cover_letter
+  cv_tailoring
+  qa
+  explanation
+  eligibility
+}
+
+enum SubscriptionPlan {
+  free
+  premium
+}
+
+enum SubscriptionStatus {
+  active
+  canceled
+  past_due
+  unpaid
+}
+
+model User {
+  id               Int        @id @default(autoincrement())
+  email            String     @unique
+  passwordHash     String?
+  name             String?
+  avatarUrl        String?
+  role             Role       @default(user)
+  loginMethod      String? // "email" | "google"
+  googleId         String?    @unique
+  emailVerified    Boolean    @default(false)
+  onboardingCompleted Boolean @default(false)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  lastSignedIn     DateTime   @default(now())
+
+  profile          UserProfile?
+  subscriptions     Subscription[]
+  savedOpportunities SavedOpportunity[]
+  matchingScores    MatchingScore[]
+  aiMessages        AIMessage[]
+  userActivities    UserActivity[]
+
+  @@index([googleId])
+}
+
+model UserProfile {
+  id          Int    @id @default(autoincrement())
+  userId      Int    @unique
+  interests         String[]
+  opportunityTypes  String[]
+  location          String?
+  country           String?
+  remote            Boolean @default(false)
+  experienceLevel   ExperienceLevel?
+  yearsOfExperience Int     @default(0)
+  education   Json // Array<{level, field, institution}>
+  skills      String[]
+  languages   String[]
+  careerGoals String?
+  bio         String?
+  profileCompletionPercentage Int @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Opportunity {
+  id           Int    @id @default(autoincrement())
+  title        String
+  organization String
+  description  String
+  category     OpportunityCategory
+  location     String?
+  country      String?
+  remote       Boolean @default(false)
+  deadline     DateTime?
+  salaryMin    Float?
+  salaryMax    Float?
+  currency     String @default("USD")
+  requiredSkills     String[]
+  requiredEducation   String[]
+  requiredExperience  Int?
+  requiredLanguages   String[]
+  applicationUrl      String?
+  tags        String[]
+  isPremium   Boolean @default(false)
+  isActive    Boolean @default(true)
+  createdBy   Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  savedBy     SavedOpportunity[]
+  matchingScores MatchingScore[]
+  aiMessages        AIMessage[]
+  userActivities    UserActivity[]
+
+  @@index([category])
+  @@index([country])
+  @@index([deadline])
+  @@index([isActive])
+}
+
+model SavedOpportunity {
+  id            Int    @id @default(autoincrement())
+  userId        Int
+  opportunityId Int
+  status        SavedStatus @default(saved)
+  notes         String?
+  appliedAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+  @@index([userId])
+  @@index([opportunityId])
+}
+
+model MatchingScore {
+  id         Int    @id @default(autoincrement())
+  userId     Int
+  opportunityId Int
+  overallScore     Float
+  educationScore   Float
+  skillsScore      Float
+  experienceScore  Float
+  locationScore    Float
+  languageScore    Float
+  preferencesScore Float
+  reasoning           String?
+  missingRequirements String[]
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+  @@index([userId])
+  @@index([opportunityId])
+}
+
+model AIMessage {
+  id           Int    @id @default(autoincrement())
+  userId       Int
+  opportunityId Int?
+  role         MessageRole
+  content      String
+  messageType  MessageType @default(general)
+  createdAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([opportunityId])
+}
+
+model Subscription {
+  id          Int    @id @default(autoincrement())
+  userId      Int    @unique
+  plan        SubscriptionPlan   @default(free)
+  stripeCustomerId    String?
+  stripeSubscriptionId String?
+  status      SubscriptionStatus @default(active)
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  canceledAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([stripeCustomerId])
+}
+
+model AdminSettings {
+  id          Int    @id @default(autoincrement())
+  educationWeight   Float @default(30)
+  skillsWeight      Float @default(25)
+  experienceWeight  Float @default(20)
+  locationWeight    Float @default(10)
+  languageWeight    Float @default(10)
+  preferencesWeight Float @default(5)
+  opportunityCollectionFrequency String @default("daily")
+  lastCollectionAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserActivity {
+  id           Int    @id @default(autoincrement())
+  userId       Int
+  action       String
+  opportunityId Int?
+  metadata     Json
+  createdAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+}
